@@ -53,7 +53,7 @@ const HERO_SLIDES: HeroSlide[] = [
       specs: 'Weight: 195g • 8mm Drop • Full Carbon Plate',
       price: '$180.00',
       tag: 'CARBON PLATE',
-      image: '/images/hero-apex-pro.jpg',
+      image: '/images/hero-apex-pro.jpg?v=2',
       slug: 'aerostride-velocity-x',
     },
     metrics: [
@@ -276,6 +276,7 @@ export default function HeroSection() {
 
                 <div className="flex aspect-[4/3] items-center justify-center">
                   <img
+                    key={activeSlide.product.image}
                     src={activeSlide.product.image}
                     alt={activeSlide.product.name}
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
