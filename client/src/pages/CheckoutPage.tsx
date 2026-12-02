@@ -12,7 +12,9 @@ import {
   Zap,
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import { apiRequest } from '@/services/api';
 import type { PlacedOrderState } from '@/pages/OrderConfirmationPage';
+import { formatLkr } from '@/utils/currency';
 
 type DeliveryOption = 'standard' | 'express';
 type PaymentTab = 'card' | 'wallet';
@@ -38,36 +40,95 @@ export default function CheckoutPage() {
 
   // Promo state
   const [promoInput, setPromoInput] = useState('');
-  const [discountRate, setDiscountRate] = useState(0);
+  const [appliedPromoCode, setAppliedPromoCode] = useState<string | null>(null);
+  const [discountAmount, setDiscountAmount] = useState(0);
   const [promoFeedback, setPromoFeedback] = useState<string | null>(null);
+  const [placingOrder, setPlacingOrder] = useState(false);
 
   const shippingCost = delivery === 'express' ? 15 : 0;
-  const discountAmount = subtotal * discountRate;
   const totalDue = Math.max(0, subtotal - discountAmount) + shippingCost;
 
-  const handleApplyPromo = () => {
+  const handleApplyPromo = async () => {
     const code = promoInput.trim().toUpperCase();
     if (!code) return;
-    if (code === 'STRIDE10') {
-      setDiscountRate(0.1);
-      setPromoFeedback('STRIDE10 applied — 10% off.');
-    } else {
-      setDiscountRate(0);
-      setPromoFeedback('Invalid code. Try STRIDE10.');
+    try {
+      const res = await apiRequest<{
+        valid: boolean;
+        code: string;
+        rule: string;
+        discountAmount: number;
+      }>('/promos/validate', {
+        method: 'POST',
+        body: JSON.stringify({ code, subtotal }),
+      });
+      setDiscountAmount(res.discountAmount);
+      setAppliedPromoCode(res.code);
+      setPromoFeedback(`${res.code} applied — ${res.rule}.`);
+    } catch {
+      if (code === 'STRIDE10') {
+        setDiscountAmount(Math.round(subtotal * 0.1 * 100) / 100);
+        setAppliedPromoCode('STRIDE10');
+        setPromoFeedback('STRIDE10 applied — 10% off.');
+      } else {
+        setDiscountAmount(0);
+        setAppliedPromoCode(null);
+        setPromoFeedback('Invalid code. Try STRIDE10 or RUN20.');
+      }
     }
   };
 
-  const handlePlaceOrder = (event: FormEvent<HTMLFormElement>) => {
+  const handlePlaceOrder = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setPlacingOrder(true);
     const digitsOnly = cardNumber.replace(/\D/g, '');
+    const last4 = digitsOnly.slice(-4) || '4821';
+    let orderNumber = `#SH-${Math.floor(10000 + Math.random() * 90000)}`;
+
+    try {
+      const savedOrder = await apiRequest<{ orderNumber: string }>('/orders', {
+        method: 'POST',
+        body: JSON.stringify({
+          customerName: fullName,
+          customerEmail: email,
+          customerPhone: phone,
+          shippingAddress: street,
+          shippingCity: `${city}, ${postalCode}`,
+          shippingMethod:
+            delivery === 'express' ? 'Express Next-Day' : 'Standard Archive',
+          paymentMethod:
+            paymentTab === 'card' ? `Visa •••• ${last4}` : 'Digital Wallet',
+          subtotal,
+          discount: discountAmount,
+          shippingCost,
+          tax: 0,
+          total: totalDue,
+          promoCode: appliedPromoCode ?? undefined,
+          items: items.map((entry) => ({
+            name: entry.product.name,
+            brandLabel: 'STRIDE LABS',
+            size: entry.product.size,
+            color: entry.product.color,
+            qty: entry.quantity,
+            price: entry.product.price,
+            image: entry.product.image,
+          })),
+        }),
+      });
+      orderNumber = savedOrder.orderNumber;
+    } catch {
+      // Fallback to client-side confirmation if API server is offline
+    } finally {
+      setPlacingOrder(false);
+    }
+
     const orderState: PlacedOrderState = {
-      orderNumber: `#SH-${Math.floor(10000 + Math.random() * 90000)}`,
+      orderNumber,
       email,
       fullName,
       street,
       city,
       postalCode,
-      cardLast4: digitsOnly.slice(-4) || '4821',
+      cardLast4: last4,
       items: [...items],
       subtotal,
       shippingCost,
@@ -338,7 +399,7 @@ export default function CheckoutPage() {
                     </span>
                   </div>
                   <p className="mt-4 font-display text-xs font-bold text-neutral-900">
-                    $15.00
+                    Rs. 4,500
                   </p>
                 </button>
               </div>
@@ -518,7 +579,7 @@ export default function CheckoutPage() {
                       </div>
 
                       <span className="font-display text-xs font-bold text-neutral-950">
-                        ${(entry.product.price * entry.quantity).toFixed(2)}
+                        {formatLkr(entry.product.price * entry.quantity)}
                       </span>
                     </div>
                   ))}
@@ -550,7 +611,7 @@ export default function CheckoutPage() {
               {promoFeedback && (
                 <p
                   className={`mt-1.5 text-[11px] font-medium ${
-                    discountRate > 0 ? 'text-emerald-600' : 'text-[#F04E2A]'
+                    discountAmount > 0 ? 'text-emerald-600' : 'text-[#F04E2A]'
                   }`}
                 >
                   {promoFeedback}
@@ -562,14 +623,14 @@ export default function CheckoutPage() {
                 <div className="flex items-center justify-between text-neutral-500">
                   <span>Subtotal</span>
                   <span className="font-semibold text-neutral-900">
-                    ${subtotal.toFixed(2)}
+                    {formatLkr(subtotal)}
                   </span>
                 </div>
 
                 {discountAmount > 0 && (
                   <div className="flex items-center justify-between font-medium text-emerald-600">
-                    <span>Archive Discount (10%)</span>
-                    <span>-${discountAmount.toFixed(2)}</span>
+                    <span>Archive Discount</span>
+                    <span>-{formatLkr(discountAmount)}</span>
                   </div>
                 )}
 
@@ -582,7 +643,7 @@ export default function CheckoutPage() {
                         : 'font-semibold text-neutral-900'
                     }
                   >
-                    {shippingCost === 0 ? 'FREE' : `$${shippingCost.toFixed(2)}`}
+                    {shippingCost === 0 ? 'FREE' : formatLkr(shippingCost)}
                   </span>
                 </div>
 
@@ -598,7 +659,7 @@ export default function CheckoutPage() {
                     Total Due
                   </span>
                   <span className="font-display text-2xl font-bold text-neutral-950">
-                    ${totalDue.toFixed(2)}
+                    {formatLkr(totalDue)}
                   </span>
                 </div>
               </div>
@@ -606,10 +667,14 @@ export default function CheckoutPage() {
               {/* Place Order CTA */}
               <button
                 type="submit"
-                disabled={items.length === 0}
+                disabled={items.length === 0 || placingOrder}
                 className="group mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#F04E2A] py-3.5 text-xs font-bold tracking-wider text-white uppercase shadow-md shadow-[#F04E2A]/25 transition-all hover:bg-[#D94120] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <span>Place Order — ${totalDue.toFixed(2)}</span>
+                <span>
+                  {placingOrder
+                    ? 'Processing Order...'
+                    : `Place Order — ${formatLkr(totalDue)}`}
+                </span>
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
               </button>
 

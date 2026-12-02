@@ -1,5 +1,6 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Bell, Check, Clock, ListFilter, Tag, Zap } from 'lucide-react';
+import { apiRequest } from '@/services/api';
 
 interface PromoRow {
   id: string;
@@ -26,7 +27,7 @@ const INITIAL_PROMOS: PromoRow[] = [
   {
     id: 'promo-2',
     code: 'PAIR2SAVE',
-    rule: 'Buy 2 Pairs, Get $30 Off',
+    rule: 'Buy 2 Pairs, Get Rs. 9,000 Off',
     appliesTo: 'All Footwear',
     redemptionsText: '89 used',
     progressPercent: 18,
@@ -36,7 +37,7 @@ const INITIAL_PROMOS: PromoRow[] = [
   {
     id: 'promo-3',
     code: 'FIRSTSTEP15',
-    rule: '$15 Off First Order',
+    rule: 'Rs. 4,500 Off First Order',
     appliesTo: 'New Customers',
     redemptionsText: '412 used',
     progressPercent: 82,
@@ -62,6 +63,16 @@ export default function AdminPromotionsView() {
     window.setTimeout(() => setToast(null), 2400);
   };
 
+  useEffect(() => {
+    apiRequest<PromoRow[]>('/promos')
+      .then((data) => {
+        if (data.length > 0) setPromos(data);
+      })
+      .catch(() => {
+        // Keep fallback promos if API server is offline
+      });
+  }, []);
+
   const visiblePromos = useMemo(() => {
     return promos.filter((p) => {
       if (statusFilter === 'active') return p.active;
@@ -70,29 +81,46 @@ export default function AdminPromotionsView() {
     });
   }, [promos, statusFilter]);
 
-  const togglePromoStatus = (id: string) => {
+  const togglePromoStatus = async (id: string) => {
     setPromos((prev) =>
       prev.map((p) => (p.id === id ? { ...p, active: !p.active } : p))
     );
+    try {
+      await apiRequest(`/promos/${id}/toggle`, { method: 'PATCH' });
+    } catch {
+      // optimistic UI fallback
+    }
   };
 
-  const handleCreatePromo = (event: FormEvent<HTMLFormElement>) => {
+  const handleCreatePromo = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const cleaned = newCode.trim().toUpperCase();
     if (!cleaned || !newRule.trim()) return;
 
-    const created: PromoRow = {
-      id: `promo-${Date.now()}`,
-      code: cleaned,
-      rule: newRule.trim(),
-      appliesTo: newAppliesTo,
-      redemptionsText: '0 used',
-      progressPercent: 2,
-      expiryDate: 'Jan 31, 2027',
-      active: true,
-    };
+    try {
+      const created = await apiRequest<PromoRow>('/promos', {
+        method: 'POST',
+        body: JSON.stringify({
+          code: cleaned,
+          rule: newRule.trim(),
+          appliesTo: newAppliesTo,
+        }),
+      });
+      setPromos((prev) => [created, ...prev]);
+    } catch {
+      const created: PromoRow = {
+        id: `promo-${Date.now()}`,
+        code: cleaned,
+        rule: newRule.trim(),
+        appliesTo: newAppliesTo,
+        redemptionsText: '0 used',
+        progressPercent: 2,
+        expiryDate: 'Jan 31, 2027',
+        active: true,
+      };
+      setPromos((prev) => [created, ...prev]);
+    }
 
-    setPromos((prev) => [created, ...prev]);
     setNewCode('');
     setNewRule('');
     setShowCreateForm(false);

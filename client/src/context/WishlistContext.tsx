@@ -43,7 +43,7 @@ const INITIAL_WISHLIST: WishlistItem[] = [
     originalPrice: 265,
     image: '/images/hero-apex-pro.jpg',
     status: 'price-drop',
-    badgeText: 'Price Dropped -$40',
+    badgeText: 'Price Dropped -Rs. 12,000',
   },
   {
     id: 'wish-2',

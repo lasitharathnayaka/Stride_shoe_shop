@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeftRight,
@@ -10,6 +11,8 @@ import {
   ShoppingBag,
   TrendingUp,
 } from 'lucide-react';
+import { apiRequest } from '@/services/api';
+import { formatLkr } from '@/utils/currency';
 
 export type AdminSectionId =
   | 'overview'
@@ -29,7 +32,7 @@ const RECENT_ORDERS = [
     id: '#SH-90412',
     customer: 'Marcus Vance',
     items: '2 Pairs • Express Next-Day',
-    total: '$420.00',
+    total: 'Rs. 126,000',
     status: 'Ready to Pack',
     tone: 'orange' as const,
   },
@@ -37,7 +40,7 @@ const RECENT_ORDERS = [
     id: '#SH-90411',
     customer: 'Nimal Perera',
     items: '1 Pair • Standard Archive',
-    total: '$180.00',
+    total: 'Rs. 54,000',
     status: 'In Transit',
     tone: 'blue' as const,
   },
@@ -45,7 +48,7 @@ const RECENT_ORDERS = [
     id: '#SH-90410',
     customer: 'Elena Rostova',
     items: '1 Pair • Standard Archive',
-    total: '$195.00',
+    total: 'Rs. 58,500',
     status: 'Delivered',
     tone: 'green' as const,
   },
@@ -53,7 +56,7 @@ const RECENT_ORDERS = [
     id: '#SH-90409',
     customer: 'David Kim',
     items: '2 Pairs • Express Next-Day',
-    total: '$360.00',
+    total: 'Rs. 108,000',
     status: 'Ready to Pack',
     tone: 'orange' as const,
   },
@@ -62,6 +65,35 @@ const RECENT_ORDERS = [
 export default function AdminOverviewView({
   onNavigate,
 }: AdminOverviewViewProps) {
+  const [recentOrders, setRecentOrders] = useState(RECENT_ORDERS);
+  const [kpis, setKpis] = useState({
+    revenue: 12480,
+    ordersToPack: 14,
+    pendingRmas: 11,
+    dropSignups: 420,
+  });
+
+  useEffect(() => {
+    apiRequest<{
+      kpis: {
+        revenue: number;
+        ordersToPack: number;
+        pendingRmas: number;
+        dropSignups: number;
+      };
+      recentOrders: typeof RECENT_ORDERS;
+    }>('/admin/overview')
+      .then((data) => {
+        setKpis(data.kpis);
+        if (data.recentOrders.length > 0) {
+          setRecentOrders(data.recentOrders);
+        }
+      })
+      .catch(() => {
+        // Keep fallback values if API server is offline
+      });
+  }, []);
+
   return (
     <>
       {/* Obsidian Executive Command Header */}
@@ -119,7 +151,7 @@ export default function AdminOverviewView({
               </span>
             </div>
             <p className="mt-3 font-display text-3xl font-bold tracking-tight text-neutral-950">
-              $12,480
+              {formatLkr(kpis.revenue)}
             </p>
             <div className="mt-2.5 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
               <TrendingUp className="h-3 w-3" />
@@ -138,7 +170,7 @@ export default function AdminOverviewView({
               </span>
             </div>
             <p className="mt-3 font-display text-3xl font-bold tracking-tight text-neutral-950">
-              14{' '}
+              {kpis.ordersToPack}{' '}
               <span className="text-sm font-medium text-neutral-400">
                 Orders
               </span>
@@ -159,7 +191,7 @@ export default function AdminOverviewView({
               </span>
             </div>
             <p className="mt-3 font-display text-3xl font-bold tracking-tight text-neutral-950">
-              11{' '}
+              {kpis.pendingRmas}{' '}
               <span className="text-sm font-medium text-neutral-400">
                 Requests
               </span>
@@ -180,7 +212,7 @@ export default function AdminOverviewView({
               </span>
             </div>
             <p className="mt-3 font-display text-3xl font-bold tracking-tight text-neutral-950">
-              420
+              {kpis.dropSignups}
             </p>
             <p className="mt-2.5 text-[11px] font-semibold text-neutral-500">
               Velocity X Midnight • 02d left
@@ -212,7 +244,7 @@ export default function AdminOverviewView({
             </div>
 
             <div className="divide-y divide-neutral-100">
-              {RECENT_ORDERS.map((order) => (
+              {recentOrders.map((order) => (
                 <div
                   key={order.id}
                   className="flex flex-col justify-between gap-3 px-6 py-4 transition-colors hover:bg-neutral-50/80 sm:flex-row sm:items-center"

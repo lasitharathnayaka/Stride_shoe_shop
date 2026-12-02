@@ -19,6 +19,7 @@ import {
   PRODUCT_REVIEWS,
   TECH_SPECS,
 } from '@/data/productDetailData';
+import { formatLkr } from '@/utils/currency';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import SizeGuideModal from '@/components/product/SizeGuideModal';
@@ -194,7 +195,7 @@ export default function ProductDetailPage() {
             </h1>
 
             <p className="mt-1.5 font-editorial text-xl font-medium text-neutral-800">
-              ${product.price.toFixed(2)}
+              {formatLkr(product.price)}
             </p>
 
             <p className="mt-4 text-xs leading-relaxed text-neutral-500 sm:text-[13px]">
@@ -324,7 +325,7 @@ export default function ProductDetailPage() {
                 ) : (
                   <>
                     <ShoppingBag className="h-4 w-4" strokeWidth={1.9} />
-                    <span>Add to Bag — ${product.price.toFixed(2)}</span>
+                    <span>Add to Bag — {formatLkr(product.price)}</span>
                   </>
                 )}
               </button>

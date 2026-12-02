@@ -12,6 +12,8 @@ import {
   Sparkles,
   User,
 } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { apiRequest } from '@/services/api';
 
 type AuthTab = 'signin' | 'signup' | 'guest';
 
@@ -53,12 +55,15 @@ const AUTH_WALLPAPERS = [
 export default function AuthPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { login, register } = useAuth();
   const initialTab: AuthTab =
     location.pathname === '/signup' ? 'signup' : 'signin';
 
   const [activeTab, setActiveTab] = useState<AuthTab>(initialTab);
   const [showPassword, setShowPassword] = useState(false);
   const [slideIndex, setSlideIndex] = useState(0);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -70,8 +75,8 @@ export default function AuthPage() {
   const currentSlide = AUTH_WALLPAPERS[slideIndex];
 
   // Sign In state
-  const [signInEmail, setSignInEmail] = useState('');
-  const [signInPassword, setSignInPassword] = useState('');
+  const [signInEmail, setSignInEmail] = useState('alex.mercer@stride.io');
+  const [signInPassword, setSignInPassword] = useState('stride123');
 
   // Create Account state
   const [fullName, setFullName] = useState('');
@@ -82,19 +87,98 @@ export default function AuthPage() {
   const [orderId, setOrderId] = useState('#SH-90412');
   const [guestEmail, setGuestEmail] = useState('');
 
-  const handleSignIn = (event: FormEvent<HTMLFormElement>) => {
+  const handleSignIn = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    navigate('/');
+    setAuthError(null);
+    setIsSubmitting(true);
+    try {
+      const signedIn = await login(signInEmail, signInPassword);
+      navigate(signedIn.role === 'ADMIN' ? '/admin' : '/dashboard');
+    } catch (err) {
+      setAuthError(
+        err instanceof Error ? err.message : 'Unable to sign in right now.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleSignUp = (event: FormEvent<HTMLFormElement>) => {
+  const handleSignUp = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    navigate('/');
+    setAuthError(null);
+    setIsSubmitting(true);
+    try {
+      await register(fullName, signUpEmail, signUpPassword);
+      navigate('/dashboard');
+    } catch (err) {
+      setAuthError(
+        err instanceof Error ? err.message : 'Unable to create account.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleGuestLookup = (event: FormEvent<HTMLFormElement>) => {
+  const handleGuestLookup = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    navigate('/order-confirmation');
+    setAuthError(null);
+    setIsSubmitting(true);
+    try {
+      const order = await apiRequest<{
+        orderNumber: string;
+        customerEmail: string;
+        customerName: string;
+        shippingAddress: string;
+        shippingCity: string;
+        subtotal: number;
+        shippingCost: number;
+        total: number;
+        items: {
+          id: string;
+          productName: string;
+          price: number;
+          image: string;
+          size: string;
+          color: string;
+          qty: number;
+        }[];
+      }>(`/orders?orderNumber=${encodeURIComponent(orderId)}`);
+
+      navigate('/order-confirmation', {
+        state: {
+          orderNumber: order.orderNumber,
+          email: order.customerEmail,
+          fullName: order.customerName,
+          street: order.shippingAddress,
+          city: order.shippingCity,
+          postalCode: '',
+          cardLast4: '4092',
+          items: order.items.map((item) => ({
+            key: item.id,
+            quantity: item.qty,
+            product: {
+              id: item.id,
+              name: item.productName,
+              price: item.price,
+              image: item.image,
+              size: item.size,
+              color: item.color,
+            },
+          })),
+          subtotal: order.subtotal,
+          shippingCost: order.shippingCost,
+          total: order.total,
+        },
+      });
+    } catch (err) {
+      setAuthError(
+        err instanceof Error
+          ? err.message
+          : 'Order not found. Try #SH-90412.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -212,7 +296,10 @@ export default function AuthPage() {
           <div className="grid grid-cols-3 gap-1 rounded-xl bg-neutral-100 p-1 text-[11px]">
             <button
               type="button"
-              onClick={() => setActiveTab('signin')}
+              onClick={() => {
+                setActiveTab('signin');
+                setAuthError(null);
+              }}
               className={`rounded-lg py-2 font-bold transition-all ${
                 activeTab === 'signin'
                   ? 'bg-neutral-950 text-white shadow-xs'
@@ -223,7 +310,10 @@ export default function AuthPage() {
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab('signup')}
+              onClick={() => {
+                setActiveTab('signup');
+                setAuthError(null);
+              }}
               className={`rounded-lg py-2 font-bold transition-all ${
                 activeTab === 'signup'
                   ? 'bg-neutral-950 text-white shadow-xs'
@@ -234,7 +324,10 @@ export default function AuthPage() {
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab('guest')}
+              onClick={() => {
+                setActiveTab('guest');
+                setAuthError(null);
+              }}
               className={`rounded-lg py-2 font-bold transition-all ${
                 activeTab === 'guest'
                   ? 'bg-neutral-950 text-white shadow-xs'
@@ -244,6 +337,12 @@ export default function AuthPage() {
               Guest Order
             </button>
           </div>
+
+          {authError && (
+            <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
+              {authError}
+            </div>
+          )}
 
           {/* SIGN IN TAB */}
           {activeTab === 'signin' && (
@@ -324,9 +423,10 @@ export default function AuthPage() {
 
               <button
                 type="submit"
-                className="group mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#F04E2A] py-3.5 text-xs font-bold tracking-[0.1em] text-white uppercase shadow-md shadow-[#F04E2A]/25 transition-all hover:bg-[#D94120]"
+                disabled={isSubmitting}
+                className="group mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#F04E2A] py-3.5 text-xs font-bold tracking-[0.1em] text-white uppercase shadow-md shadow-[#F04E2A]/25 transition-all hover:bg-[#D94120] disabled:opacity-60"
               >
-                <span>Sign In</span>
+                <span>{isSubmitting ? 'Signing In...' : 'Sign In'}</span>
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
               </button>
 

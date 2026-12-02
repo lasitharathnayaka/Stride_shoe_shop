@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Check, Plus, RefreshCw } from 'lucide-react';
+import { apiRequest } from '@/services/api';
 
 const MATRIX_SIZES = [
   'US 7',
@@ -122,6 +123,16 @@ export default function AdminSizeMatrixView() {
   >('All');
   const [toast, setToast] = useState<string | null>(null);
 
+  useEffect(() => {
+    apiRequest<MatrixProductRow[]>('/admin/size-matrix')
+      .then((data) => {
+        if (data.length > 0) setRows(data);
+      })
+      .catch(() => {
+        // Keep fallback matrix if API server is offline
+      });
+  }, []);
+
   const showToast = (msg: string) => {
     setToast(msg);
     window.setTimeout(() => setToast(null), 2400);
@@ -132,7 +143,7 @@ export default function AdminSizeMatrixView() {
     return rows.filter((r) => r.category === categoryFilter);
   }, [rows, categoryFilter]);
 
-  const handleCellRestock = (rowId: string, size: string) => {
+  const handleCellRestock = async (rowId: string, size: string) => {
     setRows((prev) =>
       prev.map((row) =>
         row.id === rowId
@@ -146,10 +157,18 @@ export default function AdminSizeMatrixView() {
           : row
       )
     );
+    try {
+      await apiRequest('/admin/size-matrix/restock', {
+        method: 'PATCH',
+        body: JSON.stringify({ productId: rowId, size, amount: 10 }),
+      });
+    } catch {
+      // optimistic UI fallback
+    }
     showToast(`Added +10 pairs to ${size} warehouse allocation.`);
   };
 
-  const handleAutoReplenish = () => {
+  const handleAutoReplenish = async () => {
     let replenishedCount = 0;
     setRows((prev) =>
       prev.map((row) => {
@@ -163,6 +182,15 @@ export default function AdminSizeMatrixView() {
         return { ...row, stockBySize: updated };
       })
     );
+    try {
+      const res = await apiRequest<{ replenishedCount: number }>(
+        '/admin/size-matrix/auto-replenish',
+        { method: 'POST' }
+      );
+      replenishedCount = res.replenishedCount;
+    } catch {
+      // optimistic UI fallback
+    }
     showToast(
       replenishedCount > 0
         ? `Auto-replenished ${replenishedCount} low/out-of-stock size cells to 25 pairs.`

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeftRight,
@@ -16,8 +16,11 @@ import {
   Truck,
   User,
 } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
+import { apiRequest } from '@/services/api';
+import { formatLkr } from '@/utils/currency';
 
 type DashboardTab = 'orders' | 'wishlist' | 'addresses' | 'profile';
 
@@ -90,42 +93,115 @@ const SIDEBAR_ITEMS: { id: DashboardTab; label: string; icon: typeof Truck }[] =
 
 export default function DashboardPage() {
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const { addToCart, openCart } = useCart();
   const { items: wishlistItems, totalCount: wishlistCount } = useWishlist();
 
   const [activeTab, setActiveTab] = useState<DashboardTab>('orders');
   const [showTrackingDetails, setShowTrackingDetails] = useState(false);
 
-  // Saved Addresses state
+  // Saved Addresses state (synced with SQLite via /api/addresses)
   const [addresses, setAddresses] = useState<SavedAddress[]>(INITIAL_ADDRESSES);
   const [showAddAddress, setShowAddAddress] = useState(false);
   const [addrLabel, setAddrLabel] = useState('Office');
-  const [addrName, setAddrName] = useState('Alex Mercer');
+  const [addrName, setAddrName] = useState(user?.name ?? 'Alex Mercer');
   const [addrStreet, setAddrStreet] = useState('');
   const [addrCityZip, setAddrCityZip] = useState('');
   const [addrPhone, setAddrPhone] = useState('');
   const [addrDefault, setAddrDefault] = useState(false);
 
-  const handleAddAddress = (event: FormEvent<HTMLFormElement>) => {
+  useEffect(() => {
+    apiRequest<
+      {
+        id: string;
+        label: string;
+        recipient: string;
+        line1: string;
+        cityStateZip: string;
+        phone: string;
+        isDefault: boolean;
+      }[]
+    >('/addresses')
+      .then((rows) => {
+        if (rows.length > 0) {
+          setAddresses(
+            rows.map((r) => ({
+              id: r.id,
+              label: r.label,
+              fullName: r.recipient,
+              street: r.line1,
+              cityStateZip: r.cityStateZip,
+              phone: r.phone,
+              isDefault: r.isDefault,
+            }))
+          );
+        }
+      })
+      .catch(() => {
+        // Keep local fallback addresses if backend is offline
+      });
+  }, []);
+
+  const handleAddAddress = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!addrName.trim() || !addrStreet.trim() || !addrCityZip.trim()) return;
 
-    const newAddr: SavedAddress = {
-      id: `addr-${Date.now()}`,
+    const payload = {
       label: addrLabel.trim() || 'Other',
-      fullName: addrName.trim(),
-      street: addrStreet.trim(),
+      recipient: addrName.trim(),
+      line1: addrStreet.trim(),
       cityStateZip: addrCityZip.trim(),
       phone: addrPhone.trim() || '+1 (212) 555-0100',
       isDefault: addrDefault || addresses.length === 0,
     };
 
-    setAddresses((prev) => {
-      const base = newAddr.isDefault
-        ? prev.map((a) => ({ ...a, isDefault: false }))
-        : prev;
-      return [...base, newAddr];
-    });
+    try {
+      const saved = await apiRequest<{
+        id: string;
+        label: string;
+        recipient: string;
+        line1: string;
+        cityStateZip: string;
+        phone: string;
+        isDefault: boolean;
+      }>('/addresses', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+
+      const newAddr: SavedAddress = {
+        id: saved.id,
+        label: saved.label,
+        fullName: saved.recipient,
+        street: saved.line1,
+        cityStateZip: saved.cityStateZip,
+        phone: saved.phone,
+        isDefault: saved.isDefault,
+      };
+
+      setAddresses((prev) => {
+        const base = newAddr.isDefault
+          ? prev.map((a) => ({ ...a, isDefault: false }))
+          : prev;
+        return [...base, newAddr];
+      });
+    } catch {
+      const newAddr: SavedAddress = {
+        id: `addr-${Date.now()}`,
+        label: payload.label,
+        fullName: payload.recipient,
+        street: payload.line1,
+        cityStateZip: payload.cityStateZip,
+        phone: payload.phone,
+        isDefault: payload.isDefault,
+      };
+      setAddresses((prev) => {
+        const base = newAddr.isDefault
+          ? prev.map((a) => ({ ...a, isDefault: false }))
+          : prev;
+        return [...base, newAddr];
+      });
+    }
 
     setAddrStreet('');
     setAddrCityZip('');
@@ -134,7 +210,7 @@ export default function DashboardPage() {
     setShowAddAddress(false);
   };
 
-  const handleDeleteAddress = (id: string) => {
+  const handleDeleteAddress = async (id: string) => {
     setAddresses((prev) => {
       const remaining = prev.filter((a) => a.id !== id);
       if (remaining.length > 0 && !remaining.some((a) => a.isDefault)) {
@@ -142,12 +218,24 @@ export default function DashboardPage() {
       }
       return remaining;
     });
+
+    try {
+      await apiRequest(`/addresses/${id}`, { method: 'DELETE' });
+    } catch {
+      // ignore if offline
+    }
   };
 
-  const handleSetDefaultAddress = (id: string) => {
+  const handleSetDefaultAddress = async (id: string) => {
     setAddresses((prev) =>
       prev.map((a) => ({ ...a, isDefault: a.id === id }))
     );
+
+    try {
+      await apiRequest(`/addresses/${id}/default`, { method: 'PATCH' });
+    } catch {
+      // ignore if offline
+    }
   };
 
   const handleBuyAgain = (order: PastOrder) => {
@@ -223,7 +311,10 @@ export default function DashboardPage() {
 
               <button
                 type="button"
-                onClick={() => navigate('/login')}
+                onClick={() => {
+                  logout();
+                  navigate('/login');
+                }}
                 className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/[0.06] px-4 py-2.5 text-xs font-bold tracking-wider text-white uppercase transition-colors hover:border-[#F04E2A] hover:bg-[#F04E2A]"
               >
                 <LogOut className="h-3.5 w-3.5" />
@@ -335,7 +426,7 @@ export default function DashboardPage() {
                             Size: US 9.5 / EU 43
                           </p>
                           <p className="mt-1 font-display text-sm font-bold text-neutral-950">
-                            $240.00
+                            Rs. 72,000
                           </p>
                         </div>
                       </div>
@@ -465,7 +556,7 @@ export default function DashboardPage() {
                               {order.deliveredDate}
                             </p>
                             <p className="mt-1 font-display text-xs font-bold text-neutral-950">
-                              ${order.price.toFixed(2)}
+                              {formatLkr(order.price)}
                             </p>
                           </div>
                         </div>
@@ -527,7 +618,7 @@ export default function DashboardPage() {
                           {item.savedSize} • {item.colorway}
                         </p>
                         <p className="mt-0.5 font-display text-xs font-bold text-neutral-900">
-                          ${item.price.toFixed(2)}
+                          {formatLkr(item.price)}
                         </p>
                       </div>
                     </Link>

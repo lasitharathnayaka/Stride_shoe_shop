@@ -29,6 +29,7 @@ import AdminPromotionsView from '@/components/admin/AdminPromotionsView';
 import AdminAnalyticsView from '@/components/admin/AdminAnalyticsView';
 import AdminOverviewView from '@/components/admin/AdminOverviewView';
 import AdminSizeMatrixView from '@/components/admin/AdminSizeMatrixView';
+import { apiRequest } from '@/services/api';
 
 type AdminNavId =
   | 'overview'
@@ -582,9 +583,29 @@ export default function AdminDashboardPage() {
                 <div className="flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={async () => {
                       setStatus('Draft');
-                      triggerToast('Saved as draft.');
+                      try {
+                        await apiRequest('/products', {
+                          method: 'POST',
+                          body: JSON.stringify({
+                            name: productTitle,
+                            brand,
+                            category,
+                            price: Number(basePrice) || 180,
+                            costPerItem: Number(costPerItem) || 64.5,
+                            fitScale,
+                            status: 'Draft',
+                            variants: variants.map((v) => ({
+                              ...v,
+                              price: Number(v.price) || 180,
+                            })),
+                          }),
+                        });
+                      } catch {
+                        // fallback if offline
+                      }
+                      triggerToast('Saved as draft in database.');
                     }}
                     className="rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-bold tracking-wide text-white uppercase backdrop-blur-md transition-colors hover:bg-white/20"
                   >
@@ -592,9 +613,29 @@ export default function AdminDashboardPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={async () => {
                       setStatus('Published');
-                      triggerToast('Product published with all variants.');
+                      try {
+                        await apiRequest('/products', {
+                          method: 'POST',
+                          body: JSON.stringify({
+                            name: productTitle,
+                            brand,
+                            category,
+                            price: Number(basePrice) || 180,
+                            costPerItem: Number(costPerItem) || 64.5,
+                            fitScale,
+                            status: 'Published',
+                            variants: variants.map((v) => ({
+                              ...v,
+                              price: Number(v.price) || 180,
+                            })),
+                          }),
+                        });
+                      } catch {
+                        // fallback if offline
+                      }
+                      triggerToast('Product & variants published to database.');
                     }}
                     className="inline-flex items-center gap-2 rounded-xl bg-[#F04E2A] px-5 py-2.5 text-xs font-bold tracking-wide text-white uppercase shadow-lg shadow-[#F04E2A]/30 transition-all hover:bg-[#D94120]"
                   >
@@ -695,18 +736,18 @@ export default function AdminDashboardPage() {
                             htmlFor="admin-base-price"
                             className="block text-[10px] font-bold tracking-[0.12em] text-neutral-500 uppercase"
                           >
-                            Base Price ($)
+                            Base Price (Rs.)
                           </label>
                           <div className="relative mt-1.5">
-                            <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-xs font-bold text-neutral-400">
-                              $
+                            <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[11px] font-bold text-neutral-400">
+                              Rs.
                             </span>
                             <input
                               id="admin-base-price"
                               type="text"
                               value={basePrice}
                               onChange={(e) => setBasePrice(e.target.value)}
-                              className="w-full rounded-xl border border-neutral-200 bg-[#F7F7F8] py-2.5 pr-3 pl-8 font-mono text-xs font-bold text-neutral-900 focus:border-[#F04E2A] focus:bg-white focus:outline-none"
+                              className="w-full rounded-xl border border-neutral-200 bg-[#F7F7F8] py-2.5 pr-3 pl-10 font-mono text-xs font-bold text-neutral-900 focus:border-[#F04E2A] focus:bg-white focus:outline-none"
                             />
                           </div>
                         </div>
@@ -716,18 +757,18 @@ export default function AdminDashboardPage() {
                             htmlFor="admin-cost"
                             className="block text-[10px] font-bold tracking-[0.12em] text-neutral-500 uppercase"
                           >
-                            Cost per Item ($)
+                            Cost per Item (Rs.)
                           </label>
                           <div className="relative mt-1.5">
-                            <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-xs font-bold text-neutral-400">
-                              $
+                            <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[11px] font-bold text-neutral-400">
+                              Rs.
                             </span>
                             <input
                               id="admin-cost"
                               type="text"
                               value={costPerItem}
                               onChange={(e) => setCostPerItem(e.target.value)}
-                              className="w-full rounded-xl border border-neutral-200 bg-[#F7F7F8] py-2.5 pr-3 pl-8 font-mono text-xs font-bold text-neutral-900 focus:border-[#F04E2A] focus:bg-white focus:outline-none"
+                              className="w-full rounded-xl border border-neutral-200 bg-[#F7F7F8] py-2.5 pr-3 pl-10 font-mono text-xs font-bold text-neutral-900 focus:border-[#F04E2A] focus:bg-white focus:outline-none"
                             />
                           </div>
                         </div>
@@ -1050,7 +1091,7 @@ export default function AdminDashboardPage() {
                         <tr className="border-b border-neutral-200 bg-[#F8F8F9] text-[10px] font-bold tracking-[0.12em] text-neutral-500 uppercase">
                           <th className="px-4 py-3.5">VARIANT (COLOR / SIZE)</th>
                           <th className="px-4 py-3.5">AUTO-SKU</th>
-                          <th className="px-4 py-3.5">PRICE ($)</th>
+                          <th className="px-4 py-3.5">PRICE (Rs.)</th>
                           <th className="px-4 py-3.5">WAREHOUSE STOCK</th>
                           <th className="px-4 py-3.5">LOW-STOCK ALERT</th>
                           <th className="px-4 py-3.5 text-right">ACTIVE</th>

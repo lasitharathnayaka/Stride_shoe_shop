@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useWishlist, type WishlistItem } from '@/context/WishlistContext';
+import { formatLkr } from '@/utils/currency';
 import RestockAlertModal, {
   type RestockProduct,
 } from '@/components/product/RestockAlertModal';
@@ -114,7 +115,7 @@ export default function WishlistPage() {
                 <span className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 backdrop-blur-md">
                   Collection Value:{' '}
                   <strong className="text-white">
-                    ${totalValue.toFixed(2)}
+                    {formatLkr(totalValue)}
                   </strong>
                 </span>
                 {priceDropCount > 0 && (
@@ -305,11 +306,11 @@ export default function WishlistPage() {
 
                       <div className="mt-2.5 flex items-baseline gap-2">
                         <span className="font-display text-base font-bold text-neutral-950">
-                          ${item.price.toFixed(2)}
+                          {formatLkr(item.price)}
                         </span>
                         {item.originalPrice && (
                           <span className="text-xs text-neutral-400 line-through">
-                            ${item.originalPrice.toFixed(2)}
+                            {formatLkr(item.originalPrice)}
                           </span>
                         )}
                       </div>

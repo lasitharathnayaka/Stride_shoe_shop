@@ -4,6 +4,7 @@ import { ArrowRight, Check, Heart, Plus, Star } from 'lucide-react';
 import { FEATURED_PRODUCTS, type FeaturedProduct } from '@/data/homeData';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
+import { formatLkr } from '@/utils/currency';
 
 type FilterTab = 'ALL' | 'RUNNING' | 'LIFESTYLE';
 
@@ -178,7 +179,7 @@ export default function FeaturedReleasesSection() {
                   </h3>
 
                   <p className="mt-1 font-editorial text-sm font-semibold text-neutral-800">
-                    ${product.price.toFixed(2)}
+                    {formatLkr(product.price)}
                   </p>
                 </div>
               </article>

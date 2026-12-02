@@ -138,30 +138,30 @@ const KPI_BY_RANGE: Record<
   }
 > = {
   '30d': {
-    revenue: '$148,920',
+    revenue: 'Rs. 44,676,000',
     revDelta: '+14% vs previous period',
     units: '942',
     unitsDelta: '+8.2% velocity',
     exchangeRate: '4.1%',
-    lostRev: '$6,450',
+    lostRev: 'Rs. 1,935,000',
     waitlistTriggers: '184 waitlist triggers',
   },
   '7d': {
-    revenue: '$38,410',
+    revenue: 'Rs. 11,523,000',
     revDelta: '+19% vs previous week',
     units: '248',
     unitsDelta: '+11.4% velocity',
     exchangeRate: '3.8%',
-    lostRev: '$1,890',
+    lostRev: 'Rs. 567,000',
     waitlistTriggers: '52 waitlist triggers',
   },
   '90d': {
-    revenue: '$412,680',
+    revenue: 'Rs. 123,804,000',
     revDelta: '+22% vs previous quarter',
     units: '2,740',
     unitsDelta: '+15.1% velocity',
     exchangeRate: '4.3%',
-    lostRev: '$18,120',
+    lostRev: 'Rs. 5,436,000',
     waitlistTriggers: '519 waitlist triggers',
   },
 };

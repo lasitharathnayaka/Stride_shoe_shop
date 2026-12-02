@@ -8,6 +8,7 @@ import {
   US_SIZES,
   WIDTH_OPTIONS,
 } from '@/data/collectionData';
+import { formatLkr } from '@/utils/currency';
 
 export interface CollectionFilters {
   size: number | null;
@@ -243,7 +244,7 @@ export default function FilterSidebar({
               <div className="flex items-center justify-between">
                 <span className="text-[11px] text-neutral-500">Max Budget</span>
                 <span className="rounded-md bg-neutral-950 px-2.5 py-0.5 font-mono text-[11px] font-bold text-white">
-                  $50 – ${filters.maxPrice}
+                  {formatLkr(50)} – {formatLkr(filters.maxPrice)}
                 </span>
               </div>
 
@@ -287,7 +288,7 @@ export default function FilterSidebar({
                           : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
                       }`}
                     >
-                      {preset === 300 ? 'All' : `≤ $${preset}`}
+                      {preset === 300 ? 'All' : `≤ ${formatLkr(preset)}`}
                     </button>
                   );
                 })}

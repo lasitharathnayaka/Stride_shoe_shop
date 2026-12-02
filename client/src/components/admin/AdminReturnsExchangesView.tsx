@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Check,
   ChevronLeft,
@@ -6,6 +6,7 @@ import {
   Download,
   ListFilter,
 } from 'lucide-react';
+import { apiRequest } from '@/services/api';
 
 type RmaTab = 'all' | 'exchanges' | 'refunds';
 
@@ -50,7 +51,7 @@ const INITIAL_RMA_ROWS: RmaRow[] = [
     itemName: 'Court Classic Low',
     originalSize: 'US 7',
     type: 'refund',
-    targetLabel: 'REFUND ($120)',
+    targetLabel: 'REFUND (Rs. 36,000)',
     reason: 'Changed Mind',
     stockStatus: 'Inspected — Restockable',
     stockTone: 'blue',
@@ -80,7 +81,7 @@ const INITIAL_RMA_ROWS: RmaRow[] = [
     itemName: 'AeroStride Velocity X',
     originalSize: 'US 8.5',
     type: 'refund',
-    targetLabel: 'REFUND ($180)',
+    targetLabel: 'REFUND (Rs. 54,000)',
     reason: 'Defective Item',
     stockStatus: 'Quarantined',
     stockTone: 'amber',
@@ -112,6 +113,54 @@ export default function AdminReturnsExchangesView() {
   const [onlyPending, setOnlyPending] = useState<boolean>(false);
   const [toast, setToast] = useState<string | null>(null);
 
+  useEffect(() => {
+    apiRequest<
+      {
+        id: string;
+        rmaNumber: string;
+        orderNumber: string;
+        customerName: string;
+        location: string;
+        itemName: string;
+        originalSize: string;
+        type: 'exchange' | 'refund';
+        targetLabel: string;
+        reason: string;
+        stockStatus: string;
+        stockTone: 'green' | 'blue' | 'amber';
+        actionLabel: 'Approve & Ship' | 'Issue Refund' | 'Process Claim';
+        actionStyle: 'primary' | 'outline';
+        completedLabel?: string | null;
+      }[]
+    >('/returns')
+      .then((data) => {
+        if (data.length > 0) {
+          setRows(
+            data.map((r) => ({
+              id: r.id,
+              orderNumber: `${r.rmaNumber} • ${r.orderNumber}`,
+              customer: r.customerName,
+              location: r.location,
+              itemName: r.itemName,
+              originalSize: r.originalSize,
+              type: r.type,
+              targetLabel: r.targetLabel,
+              reason: r.reason,
+              stockStatus: r.stockStatus,
+              stockTone: r.stockTone,
+              actionLabel: r.actionLabel,
+              actionStyle: r.actionStyle,
+              completedLabel: r.completedLabel ?? undefined,
+            }))
+          );
+          setPendingCount(data.filter((r) => !r.completedLabel).length);
+        }
+      })
+      .catch(() => {
+        // Keep fallback rows if API server is offline
+      });
+  }, []);
+
   const showToast = (msg: string) => {
     setToast(msg);
     window.setTimeout(() => setToast(null), 2400);
@@ -125,7 +174,7 @@ export default function AdminReturnsExchangesView() {
     });
   }, [rows, activeTab, onlyPending]);
 
-  const handleRowAction = (row: RmaRow) => {
+  const handleRowAction = async (row: RmaRow) => {
     const doneText =
       row.actionLabel === 'Approve & Ship'
         ? 'Approved & Shipped'
@@ -139,7 +188,12 @@ export default function AdminReturnsExchangesView() {
       )
     );
     setPendingCount((c) => Math.max(0, c - 1));
-    showToast(`${row.id} (${row.customer}) — ${doneText}.`);
+    try {
+      await apiRequest(`/returns/${row.id}/process`, { method: 'PATCH' });
+    } catch {
+      // optimistic UI fallback
+    }
+    showToast(`${row.customer} — ${doneText}.`);
   };
 
   const handleExportCsv = () => {
