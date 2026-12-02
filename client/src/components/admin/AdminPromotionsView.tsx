@@ -20,7 +20,7 @@ const INITIAL_PROMOS: PromoRow[] = [
     appliesTo: "Men's Running",
     redemptionsText: '214 / 500 used',
     progressPercent: 43,
-    expiryDate: 'Oct 31, 2024',
+    expiryDate: 'Oct 31, 2026',
     active: true,
   },
   {
@@ -30,7 +30,7 @@ const INITIAL_PROMOS: PromoRow[] = [
     appliesTo: 'All Footwear',
     redemptionsText: '89 used',
     progressPercent: 18,
-    expiryDate: 'Nov 15, 2024',
+    expiryDate: 'Nov 15, 2026',
     active: true,
   },
   {
@@ -40,7 +40,7 @@ const INITIAL_PROMOS: PromoRow[] = [
     appliesTo: 'New Customers',
     redemptionsText: '412 used',
     progressPercent: 82,
-    expiryDate: 'Dec 31, 2024',
+    expiryDate: 'Dec 31, 2026',
     active: true,
   },
 ];
@@ -88,7 +88,7 @@ export default function AdminPromotionsView() {
       appliesTo: newAppliesTo,
       redemptionsText: '0 used',
       progressPercent: 2,
-      expiryDate: 'Jan 31, 2025',
+      expiryDate: 'Jan 31, 2027',
       active: true,
     };
 
@@ -101,16 +101,20 @@ export default function AdminPromotionsView() {
 
   return (
     <>
-      {/* Header Row */}
-      <div className="bg-[#F8F8F9] px-6 py-5">
-        <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-center">
+      {/* Obsidian Promotions & Drops Header */}
+      <div className="relative overflow-hidden bg-[#09090B] px-6 py-7 text-white">
+        <div className="pointer-events-none absolute -top-24 right-12 h-64 w-64 rounded-full bg-[#F04E2A]/20 blur-3xl" />
+        <div className="relative z-10 flex flex-col justify-between gap-4 xl:flex-row xl:items-end">
           <div>
-            <h1 className="font-editorial text-xl font-bold text-neutral-900 sm:text-2xl">
+            <p className="text-[10px] font-bold tracking-[0.18em] text-[#F04E2A] uppercase">
+              GROWTH ENGINE // RELEASES &amp; CAMPAIGNS
+            </p>
+            <h1 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-white uppercase sm:text-3xl">
               Promotions &amp; Drop Campaigns
             </h1>
-            <p className="mt-1 max-w-md text-xs leading-relaxed text-neutral-500">
-              Manage limited-edition sneaker releases, global countdowns, and
-              high-conversion discount codes.
+            <p className="mt-1 max-w-lg text-xs text-neutral-400">
+              Manage limited-edition sneaker releases, global drop countdowns,
+              and high-conversion promo codes.
             </p>
           </div>
 
@@ -120,16 +124,16 @@ export default function AdminPromotionsView() {
               onClick={() =>
                 showToast('Sneaker Drop scheduler opened for Q4 releases.')
               }
-              className="inline-flex items-center gap-2 rounded-md bg-neutral-950 px-4 py-2.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-bold tracking-wide text-white uppercase backdrop-blur-md transition-colors hover:bg-white/20"
             >
-              <Zap className="h-3.5 w-3.5" />
-              <span>+ Schedule Sneaker Drop</span>
+              <Zap className="h-3.5 w-3.5 text-[#F04E2A]" />
+              <span>Schedule Drop</span>
             </button>
 
             <button
               type="button"
               onClick={() => setShowCreateForm((prev) => !prev)}
-              className="inline-flex items-center gap-2 rounded-md bg-[#F04E2A] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#D94120]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#F04E2A] px-5 py-2.5 text-xs font-bold tracking-wide text-white uppercase shadow-lg shadow-[#F04E2A]/30 transition-all hover:bg-[#D94120]"
             >
               <Tag className="h-3.5 w-3.5" />
               <span>+ Create Promo Code</span>
@@ -138,17 +142,20 @@ export default function AdminPromotionsView() {
         </div>
 
         {toast && (
-          <div className="mt-3 inline-flex items-center gap-2 rounded-md bg-neutral-900 px-3 py-1.5 text-[11px] font-medium text-white">
+          <div className="relative z-10 mt-4 inline-flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-200">
             <Check className="h-3.5 w-3.5 text-emerald-400" />
             <span>{toast}</span>
           </div>
         )}
+      </div>
 
+      {/* Main Content */}
+      <main className="flex-1 space-y-6 p-6">
         {/* Inline Quick-Create Promo Form */}
         {showCreateForm && (
           <form
             onSubmit={handleCreatePromo}
-            className="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-neutral-200 bg-white p-4 sm:grid-cols-4"
+            className="grid grid-cols-1 gap-3 rounded-2xl border border-neutral-200/80 bg-white p-5 shadow-[0_8px_30px_-12px_rgba(0,0,0,0.06)] sm:grid-cols-4"
           >
             <input
               type="text"
@@ -157,7 +164,7 @@ export default function AdminPromotionsView() {
               onChange={(e) => setNewCode(e.target.value)}
               placeholder="Code (e.g. STRIDE25)"
               aria-label="Promo code"
-              className="rounded-md border border-neutral-200 bg-[#F4F4F5] px-3 py-2 text-xs font-semibold uppercase focus:border-neutral-400 focus:bg-white focus:outline-none"
+              className="rounded-xl border border-neutral-200 bg-[#F7F7F8] px-3.5 py-2.5 font-mono text-xs font-bold uppercase focus:border-[#F04E2A] focus:bg-white focus:outline-none"
             />
             <input
               type="text"
@@ -166,13 +173,13 @@ export default function AdminPromotionsView() {
               onChange={(e) => setNewRule(e.target.value)}
               placeholder="Discount rule (e.g. 25% Off Carbon)"
               aria-label="Discount rule"
-              className="rounded-md border border-neutral-200 bg-[#F4F4F5] px-3 py-2 text-xs focus:border-neutral-400 focus:bg-white focus:outline-none"
+              className="rounded-xl border border-neutral-200 bg-[#F7F7F8] px-3.5 py-2.5 text-xs focus:border-[#F04E2A] focus:bg-white focus:outline-none"
             />
             <select
               value={newAppliesTo}
               onChange={(e) => setNewAppliesTo(e.target.value)}
               aria-label="Applies to"
-              className="rounded-md border border-neutral-200 bg-[#F4F4F5] px-3 py-2 text-xs focus:border-neutral-400 focus:bg-white focus:outline-none"
+              className="rounded-xl border border-neutral-200 bg-[#F7F7F8] px-3.5 py-2.5 text-xs font-semibold focus:border-[#F04E2A] focus:bg-white focus:outline-none"
             >
               <option>All Footwear</option>
               <option>Men&apos;s Running</option>
@@ -180,23 +187,20 @@ export default function AdminPromotionsView() {
             </select>
             <button
               type="submit"
-              className="rounded-md bg-neutral-900 px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+              className="rounded-xl bg-[#09090B] px-4 py-2.5 text-xs font-bold tracking-wide text-white uppercase transition-colors hover:bg-[#F04E2A]"
             >
               Save Promo Code
             </button>
           </form>
         )}
-      </div>
 
-      {/* Main Content */}
-      <main className="flex-1 space-y-6 p-6 pt-2">
         {/* Featured Upcoming Drop Card */}
-        <section className="rounded-xl border border-neutral-200/80 bg-white p-6">
+        <section className="overflow-hidden rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-[0_8px_30px_-12px_rgba(0,0,0,0.06)]">
           <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
             {/* Left Sneaker Visual */}
-            <div className="relative overflow-hidden rounded-xl bg-[#EAEAEF] lg:col-span-4">
-              <span className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-neutral-950/90 px-3 py-1 text-[10px] font-bold tracking-wider text-white uppercase">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#F04E2A]" />
+            <div className="relative overflow-hidden rounded-2xl bg-[#EAEAEF] lg:col-span-4">
+              <span className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-[#09090B]/90 px-3 py-1 text-[10px] font-bold tracking-wider text-white uppercase backdrop-blur-md">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#F04E2A]" />
                 FEATURED DROP
               </span>
 
@@ -210,37 +214,37 @@ export default function AdminPromotionsView() {
             {/* Right Drop Details */}
             <div className="lg:col-span-8">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[10px] font-bold tracking-[0.14em] text-[#D6361D] uppercase">
-                  UPCOMING RELEASE
+                <span className="text-[10px] font-bold tracking-[0.16em] text-[#F04E2A] uppercase">
+                  UPCOMING RELEASE // LIMITED ARCHIVE
                 </span>
 
-                <span className="inline-flex items-center gap-1.5 rounded-md bg-[#F4F4F5] px-3 py-1.5 text-[11px] text-neutral-600">
-                  <Clock className="h-3.5 w-3.5 text-neutral-500" />
+                <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#09090B] px-3.5 py-1.5 text-[11px] text-neutral-300">
+                  <Clock className="h-3.5 w-3.5 text-[#F04E2A]" />
                   <span>Drops in</span>
-                  <strong className="font-mono font-bold text-neutral-900">
+                  <strong className="font-mono font-bold text-white">
                     02d : 14h : 30m
                   </strong>
                 </span>
               </div>
 
-              <h2 className="mt-2 font-editorial text-xl font-bold text-neutral-900 sm:text-2xl">
+              <h2 className="mt-2.5 font-display text-xl font-bold tracking-tight text-neutral-950 uppercase sm:text-2xl">
                 Velocity X Carbon — Midnight Edition
               </h2>
 
               <p className="mt-2 max-w-2xl text-xs leading-relaxed text-neutral-500">
                 Engineered with a full-length carbon fiber plate and
-                nitrogen-infused foam. Strictly limited to 1,500 pairs
-                worldwide.
+                supercritical nitrogen-infused foam. Strictly limited to 1,500
+                pairs worldwide.
               </p>
 
               {/* Security Control & Demand Metric */}
               <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="flex items-center justify-between rounded-xl bg-[#F5F5F6] px-4 py-3.5">
+                <div className="flex items-center justify-between rounded-xl border border-neutral-200/70 bg-[#F7F7F8] px-4 py-3.5">
                   <div>
-                    <p className="text-[9px] font-semibold tracking-[0.14em] text-neutral-400 uppercase">
-                      SECURITY CONTROL
+                    <p className="text-[9px] font-bold tracking-[0.14em] text-neutral-400 uppercase">
+                      BOT PROTECTION
                     </p>
-                    <p className="mt-1 text-xs font-bold text-neutral-900">
+                    <p className="mt-1 text-xs font-bold text-neutral-950">
                       Limit 1 Pair Per Customer
                     </p>
                   </div>
@@ -263,18 +267,18 @@ export default function AdminPromotionsView() {
                   </button>
                 </div>
 
-                <div className="flex items-center justify-between rounded-xl bg-[#F5F5F6] px-4 py-3.5">
+                <div className="flex items-center justify-between rounded-xl border border-neutral-200/70 bg-[#F7F7F8] px-4 py-3.5">
                   <div>
-                    <p className="text-[9px] font-semibold tracking-[0.14em] text-neutral-400 uppercase">
+                    <p className="text-[9px] font-bold tracking-[0.14em] text-neutral-400 uppercase">
                       DEMAND METRIC
                     </p>
-                    <p className="mt-1 font-editorial text-base font-bold text-neutral-900">
+                    <p className="mt-1 font-display text-lg font-bold text-neutral-950">
                       420 Signups
                     </p>
                   </div>
 
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FDECE7] text-[#F04E2A]">
-                    <Bell className="h-4 w-4" strokeWidth={1.9} />
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FDECE7] text-[#F04E2A]">
+                    <Bell className="h-4 w-4" strokeWidth={2} />
                   </span>
                 </div>
               </div>
@@ -283,19 +287,19 @@ export default function AdminPromotionsView() {
         </section>
 
         {/* Active Discount & Coupon Table */}
-        <section className="overflow-hidden rounded-xl border border-neutral-200/80 bg-white">
-          <div className="flex flex-col justify-between gap-3 p-6 pb-4 sm:flex-row sm:items-center">
+        <section className="overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-[0_8px_30px_-12px_rgba(0,0,0,0.06)]">
+          <div className="flex flex-col justify-between gap-3 bg-[#09090B] px-6 py-5 text-white sm:flex-row sm:items-center">
             <div>
-              <h2 className="font-editorial text-base font-bold text-neutral-900 sm:text-lg">
+              <h2 className="font-display text-sm font-bold tracking-wide text-white uppercase sm:text-base">
                 Active Discount &amp; Coupon Table
               </h2>
-              <p className="mt-0.5 text-xs text-neutral-500">
+              <p className="mt-0.5 text-xs text-neutral-400">
                 Manage automated discount rules and promotional coupon codes.
               </p>
             </div>
 
-            <div className="inline-flex items-center gap-2 self-start rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-xs text-neutral-700 sm:self-auto">
-              <ListFilter className="h-3.5 w-3.5 text-neutral-500" />
+            <div className="inline-flex items-center gap-2 self-start rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-xs text-white sm:self-auto">
+              <ListFilter className="h-3.5 w-3.5 text-[#F04E2A]" />
               <select
                 value={statusFilter}
                 onChange={(e) =>
@@ -304,7 +308,7 @@ export default function AdminPromotionsView() {
                   )
                 }
                 aria-label="Filter coupon status"
-                className="bg-transparent text-xs font-medium text-neutral-800 focus:outline-none"
+                className="bg-transparent text-xs font-bold text-white focus:outline-none [&>option]:bg-[#09090B] [&>option]:text-white"
               >
                 <option value="all">All Statuses</option>
                 <option value="active">Active Only</option>
@@ -316,36 +320,41 @@ export default function AdminPromotionsView() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[740px] border-collapse text-left text-xs">
               <thead>
-                <tr className="border-y border-neutral-200 bg-[#F8F8F9] text-[10px] font-semibold tracking-[0.08em] text-neutral-500 uppercase">
+                <tr className="border-b border-neutral-200 bg-[#F8F8F9] text-[10px] font-bold tracking-[0.1em] text-neutral-500 uppercase">
                   <th className="px-6 py-3.5">PROMO CODE</th>
                   <th className="px-4 py-3.5">DISCOUNT RULE</th>
                   <th className="px-4 py-3.5">APPLIES TO</th>
                   <th className="px-4 py-3.5">REDEMPTIONS</th>
                   <th className="px-4 py-3.5">EXPIRY DATE</th>
-                  <th className="px-6 py-3.5 text-right">STATUS TOGGLE</th>
+                  <th className="px-6 py-3.5 text-right">STATUS</th>
                 </tr>
               </thead>
 
               <tbody className="divide-y divide-neutral-100">
                 {visiblePromos.map((promo) => (
-                  <tr key={promo.id} className="hover:bg-neutral-50/70">
-                    <td className="px-6 py-4 font-mono text-xs font-bold text-neutral-900">
-                      {promo.code}
+                  <tr
+                    key={promo.id}
+                    className="transition-colors hover:bg-neutral-50/70"
+                  >
+                    <td className="px-6 py-4">
+                      <span className="rounded-lg bg-[#09090B] px-2.5 py-1 font-mono text-xs font-bold text-white">
+                        {promo.code}
+                      </span>
                     </td>
 
-                    <td className="px-4 py-4 font-medium text-neutral-700">
+                    <td className="px-4 py-4 font-semibold text-neutral-900">
                       {promo.rule}
                     </td>
 
                     <td className="px-4 py-4">
-                      <span className="inline-block rounded-md bg-[#F4F4F5] px-2.5 py-1 text-[10px] font-semibold text-neutral-700">
+                      <span className="inline-block rounded-lg bg-[#F4F4F5] px-2.5 py-1 text-[10px] font-bold text-neutral-700">
                         {promo.appliesTo}
                       </span>
                     </td>
 
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-3">
-                        <span className="min-w-[82px] text-[11px] font-medium text-neutral-700">
+                        <span className="min-w-[82px] font-mono text-[11px] font-semibold text-neutral-700">
                           {promo.redemptionsText}
                         </span>
                         <div className="h-1.5 w-20 overflow-hidden rounded-full bg-neutral-200">
@@ -357,7 +366,7 @@ export default function AdminPromotionsView() {
                       </div>
                     </td>
 
-                    <td className="px-4 py-4 text-neutral-600">
+                    <td className="px-4 py-4 font-mono text-[11px] text-neutral-600">
                       {promo.expiryDate}
                     </td>
 
