@@ -1,5 +1,6 @@
 import { jsPDF } from 'jspdf';
 import type { PlacedOrderState } from '@/pages/OrderConfirmationPage';
+import { formatLkr } from '@/utils/currency';
 
 export function downloadOrderInvoicePdf(order: PlacedOrderState) {
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
@@ -139,13 +140,13 @@ export function downloadOrderInvoicePdf(order: PlacedOrderState) {
       y + 4
     );
     doc.text(String(entry.quantity), margin + 355, y + 4, { align: 'center' });
-    doc.text(`$${entry.product.price.toFixed(2)}`, margin + 425, y + 4, {
+    doc.text(formatLkr(entry.product.price), margin + 425, y + 4, {
       align: 'right',
     });
 
     doc.setFont('helvetica', 'bold');
     doc.setTextColor(17, 17, 17);
-    doc.text(`$${lineTotal.toFixed(2)}`, pageWidth - margin - 12, y + 4, {
+    doc.text(formatLkr(lineTotal), pageWidth - margin - 12, y + 4, {
       align: 'right',
     });
 
@@ -164,7 +165,7 @@ export function downloadOrderInvoicePdf(order: PlacedOrderState) {
   doc.setTextColor(100, 100, 108);
   doc.text('Subtotal', summaryLabelX, y);
   doc.setTextColor(17, 17, 17);
-  doc.text(`$${order.subtotal.toFixed(2)}`, summaryValueX, y, {
+  doc.text(formatLkr(order.subtotal), summaryValueX, y, {
     align: 'right',
   });
 
@@ -174,7 +175,7 @@ export function downloadOrderInvoicePdf(order: PlacedOrderState) {
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(5, 150, 105);
   doc.text(
-    order.shippingCost === 0 ? 'FREE' : `$${order.shippingCost.toFixed(2)}`,
+    order.shippingCost === 0 ? 'FREE' : formatLkr(order.shippingCost),
     summaryValueX,
     y,
     { align: 'right' }
@@ -185,7 +186,7 @@ export function downloadOrderInvoicePdf(order: PlacedOrderState) {
   doc.setTextColor(100, 100, 108);
   doc.text('Estimated Tax', summaryLabelX, y);
   doc.setTextColor(17, 17, 17);
-  doc.text('$0.00', summaryValueX, y, { align: 'right' });
+  doc.text('Rs. 0', summaryValueX, y, { align: 'right' });
 
   y += 14;
   doc.setDrawColor(212, 212, 216);
@@ -197,7 +198,7 @@ export function downloadOrderInvoicePdf(order: PlacedOrderState) {
   doc.setTextColor(9, 9, 11);
   doc.text('TOTAL PAID', summaryLabelX, y);
   doc.setTextColor(240, 78, 42);
-  doc.text(`$${order.total.toFixed(2)}`, summaryValueX, y, { align: 'right' });
+  doc.text(formatLkr(order.total), summaryValueX, y, { align: 'right' });
 
   // Footer Note
   const footerY = doc.internal.pageSize.getHeight() - 48;

@@ -3,6 +3,7 @@ import { Check, Heart, Plus, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { CollectionProduct } from '@/data/collectionData';
 import { useCart } from '@/context/CartContext';
+import { formatLkr } from '@/utils/currency';
 
 interface CollectionProductCardProps {
   product: CollectionProduct;
@@ -122,7 +123,7 @@ export default function CollectionProductCard({
 
         <div className="mt-4 flex items-center justify-between border-t border-neutral-100 pt-3.5">
           <span className="font-display text-base font-bold text-neutral-950">
-            ${product.price}.00
+            {formatLkr(product.price)}
           </span>
 
           <div className="flex items-center gap-1.5">

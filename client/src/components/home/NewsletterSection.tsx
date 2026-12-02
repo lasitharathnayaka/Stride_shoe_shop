@@ -12,7 +12,7 @@ const GUARANTEES = [
   {
     icon: Truck,
     title: 'Free Express Shipping',
-    desc: 'Complimentary 2-day courier delivery on all orders over $150.',
+    desc: 'Complimentary 2-day courier delivery on all orders over Rs. 45,000.',
   },
   {
     icon: ArrowLeftRight,

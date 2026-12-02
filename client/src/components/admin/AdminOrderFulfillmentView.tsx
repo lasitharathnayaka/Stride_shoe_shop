@@ -9,6 +9,7 @@ import {
   Truck,
   User,
 } from 'lucide-react';
+import { apiRequest } from '@/services/api';
 
 interface PickItem {
   id: string;
@@ -63,7 +64,7 @@ const INITIAL_TIMELINE: TimelineEntry[] = [
     id: 'tl-2',
     title: 'Payment Captured',
     time: '10:14 AM',
-    description: 'Auth successful via Visa ending in 4092 ($420.00 USD).',
+    description: 'Auth successful via Visa ending in 4092 (Rs. 126,000 LKR).',
   },
   {
     id: 'tl-3',
@@ -106,7 +107,7 @@ export default function AdminOrderFulfillmentView({
     );
   };
 
-  const handleMarkShipped = () => {
+  const handleMarkShipped = async () => {
     if (orderStatus === 'Shipped') return;
     setOrderStatus('Shipped');
     setTimeline((prev) => [
@@ -118,6 +119,18 @@ export default function AdminOrderFulfillmentView({
       },
       ...prev,
     ]);
+    try {
+      await apiRequest('/orders/%23SH-90412/fulfill', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          status: 'Shipped',
+          carrier,
+          trackingNumber,
+        }),
+      });
+    } catch {
+      // optimistic UI fallback
+    }
     showToast('Order #SH-90412 marked as shipped and customer notified.');
   };
 

@@ -1,0 +1,173 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String          @id @default(cuid())
+  name         String
+  email        String          @unique
+  passwordHash String
+  role         String          @default("CUSTOMER") // CUSTOMER | ADMIN
+  tier         String          @default("Insider Elite")
+  points       Int             @default(2450)
+  fitProfile   String          @default("US 9.5")
+  createdAt    DateTime        @default(now())
+  addresses    Address[]
+  orders       Order[]
+  returns      ReturnRequest[]
+}
+
+model Address {
+  id           String   @id @default(cuid())
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label        String   @default("Home")
+  recipient    String
+  line1        String
+  cityStateZip String
+  phone        String
+  isDefault    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+}
+
+model Product {
+  id             String           @id @default(cuid())
+  slug           String           @unique
+  sku            String           @unique
+  name           String
+  brandLabel     String
+  brand          String
+  subtitle       String
+  category       String
+  description    String
+  price          Float
+  costPerItem    Float            @default(64.5)
+  rating         Float            @default(4.9)
+  reviewCount    Int              @default(128)
+  badge          String?
+  image          String
+  galleryJson    String           @default("[]")
+  colorsJson     String           @default("[]")
+  colorNamesJson String           @default("[]")
+  sizesJson      String           @default("[]")
+  widthsJson     String           @default("[]")
+  material       String           @default("Knit Mesh")
+  fitScale       String           @default("true")
+  status         String           @default("Published")
+  featured       Boolean          @default(false)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  variants       ProductVariant[]
+}
+
+model ProductVariant {
+  id             String  @id @default(cuid())
+  productId      String
+  product        Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku            String  @unique
+  colorId        String
+  colorName      String
+  colorHex       String
+  size           String
+  price          Float
+  stock          Int     @default(25)
+  alertThreshold Int     @default(5)
+  active         Boolean @default(true)
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  orderNumber     String      @unique
+  userId          String?
+  user            User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  customerName    String
+  customerEmail   String
+  customerPhone   String      @default("")
+  shippingAddress String
+  shippingCity    String
+  shippingMethod  String      @default("Express Next-Day")
+  paymentMethod   String      @default("Visa •••• 4092")
+  subtotal        Float
+  discount        Float       @default(0)
+  shippingCost    Float       @default(0)
+  tax             Float       @default(0)
+  total           Float
+  status          String      @default("Ready to Pack")
+  carrier         String      @default("DHL Express Worldwide")
+  trackingNumber  String      @default("TRK-88492011")
+  timelineJson    String      @default("[]")
+  createdAt       DateTime    @default(now())
+  items           OrderItem[]
+}
+
+model OrderItem {
+  id          String  @id @default(cuid())
+  orderId     String
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productName String
+  brandLabel  String  @default("STRIDE STUDIO")
+  size        String
+  color       String  @default("Volt Black")
+  qty         Int
+  price       Float
+  image       String
+  bin         String  @default("Bin: Aisle 4 • Shelf B2")
+  scanned     Boolean @default(false)
+}
+
+model ReturnRequest {
+  id             String   @id @default(cuid())
+  rmaNumber      String   @unique
+  orderNumber    String
+  userId         String?
+  user           User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  customerName   String
+  location       String   @default("New York, NY")
+  itemName       String
+  originalSize   String
+  type           String   @default("exchange") // exchange | refund
+  targetLabel    String
+  reason         String
+  dropOffMethod  String   @default("Free Courier Doorstep Pickup")
+  stockStatus    String   @default("14 in stock (Res.)")
+  stockTone      String   @default("green")
+  actionLabel    String   @default("Approve & Ship")
+  actionStyle    String   @default("primary")
+  completedLabel String?
+  createdAt      DateTime @default(now())
+}
+
+model PromoCode {
+  id             String   @id @default(cuid())
+  code           String   @unique
+  rule           String
+  discountType   String   @default("percent") // percent | fixed
+  discountValue  Float    @default(10)
+  appliesTo      String   @default("All Footwear")
+  redemptions    Int      @default(0)
+  maxRedemptions Int      @default(500)
+  expiryDate     String   @default("Dec 31, 2026")
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+}
+
+model RestockAlert {
+  id          String   @id @default(cuid())
+  productSlug String
+  productName String
+  size        String
+  channel     String   @default("email") // email | sms
+  contact     String
+  createdAt   DateTime @default(now())
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}

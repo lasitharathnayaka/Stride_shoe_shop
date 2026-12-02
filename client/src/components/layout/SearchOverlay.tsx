@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import { formatLkr } from '@/utils/currency';
 
 interface SearchProduct {
   id: string;
@@ -403,7 +404,7 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
 
                             <div className="mt-3 flex items-center justify-between border-t border-neutral-100 pt-2.5">
                               <span className="font-display text-xs font-bold text-neutral-950">
-                                ${product.price.toFixed(2)}
+                                {formatLkr(product.price)}
                               </span>
 
                               <button

@@ -51,7 +51,7 @@ const HERO_SLIDES: HeroSlide[] = [
       name: 'APEX PRO CARBON',
       edition: 'STRIDE LAB • EDITION 04',
       specs: 'Weight: 195g • 8mm Drop • Full Carbon Plate',
-      price: '$180.00',
+      price: 'Rs. 54,000',
       tag: 'CARBON PLATE',
       image: '/images/hero-apex-pro.jpg?v=2',
       slug: 'aerostride-velocity-x',
@@ -76,7 +76,7 @@ const HERO_SLIDES: HeroSlide[] = [
       name: 'STRIDE APEX COURT',
       edition: 'COURT ARCHIVE • LIMITED',
       specs: 'Weight: 310g • Carbon Shank • Ankle Lock',
-      price: '$195.00',
+      price: 'Rs. 58,500',
       tag: 'LIMITED DROP',
       image: '/images/prod-apex-court.jpg',
       slug: 'stride-apex-court',
@@ -101,7 +101,7 @@ const HERO_SLIDES: HeroSlide[] = [
       name: 'STRIDE TERRA TRAIL',
       edition: 'ALL-TERRAIN • GTX',
       specs: 'Waterproof Shield • 5mm Lugs • Rock Plate',
-      price: '$210.00',
+      price: 'Rs. 63,000',
       tag: 'ALL-WEATHER',
       image: '/images/prod-terra-trail.jpg',
       slug: 'stride-terra-trail',
@@ -126,7 +126,7 @@ const HERO_SLIDES: HeroSlide[] = [
       name: 'STRIDE KINETIC',
       edition: 'URBAN UTILITY • NEW',
       specs: 'Weight: 225g • Knit Mesh • Cloud Midsole',
-      price: '$160.00',
+      price: 'Rs. 48,000',
       tag: 'NEW RELEASE',
       image: '/images/prod-kinetic.jpg',
       slug: 'stride-kinetic',
@@ -400,7 +400,7 @@ export default function HeroSection() {
           </span>
           <span className="hidden items-center gap-2 lg:inline-flex">
             <Flame className="h-3.5 w-3.5 text-[#F04E2A]" />
-            FREE EXPRESS SHIPPING $150+
+            FREE EXPRESS SHIPPING RS. 45,000+
           </span>
         </div>
       </div>

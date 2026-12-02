@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import type { CartEntry } from '@/context/CartContext';
 import { downloadOrderInvoicePdf } from '@/utils/generateInvoicePdf';
+import { formatLkr } from '@/utils/currency';
 
 export interface PlacedOrderState {
   orderNumber: string;
@@ -400,7 +401,7 @@ export default function OrderConfirmationPage() {
                     </div>
 
                     <span className="self-end font-display text-xs font-bold text-neutral-950">
-                      ${(entry.product.price * entry.quantity).toFixed(2)}
+                      {formatLkr(entry.product.price * entry.quantity)}
                     </span>
                   </div>
                 ))}
@@ -411,7 +412,7 @@ export default function OrderConfirmationPage() {
                 <div className="flex items-center justify-between text-neutral-500">
                   <span>Subtotal</span>
                   <span className="font-semibold text-neutral-900">
-                    ${order.subtotal.toFixed(2)}
+                    {formatLkr(order.subtotal)}
                   </span>
                 </div>
 
@@ -420,13 +421,13 @@ export default function OrderConfirmationPage() {
                   <span className="font-bold text-emerald-600 uppercase">
                     {order.shippingCost === 0
                       ? 'FREE'
-                      : `$${order.shippingCost.toFixed(2)}`}
+                      : formatLkr(order.shippingCost)}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between text-neutral-500">
                   <span>Estimated Tax</span>
-                  <span className="font-semibold text-neutral-900">$0.00</span>
+                  <span className="font-semibold text-neutral-900">Rs. 0</span>
                 </div>
 
                 <div className="flex items-baseline justify-between border-t border-neutral-100 pt-4">
@@ -434,7 +435,7 @@ export default function OrderConfirmationPage() {
                     Total Paid
                   </span>
                   <span className="font-display text-2xl font-bold text-neutral-950">
-                    ${order.total.toFixed(2)}
+                    {formatLkr(order.total)}
                   </span>
                 </div>
               </div>

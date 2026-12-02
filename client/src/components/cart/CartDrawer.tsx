@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import { formatLkr } from '@/utils/currency';
 
 const FREE_SHIPPING_THRESHOLD = 150;
 const TAX_RATE = 0.07;
@@ -128,7 +129,7 @@ export default function CartDrawer() {
                 <span>
                   {hasFreeShipping
                     ? 'FREE Express Shipping Unlocked'
-                    : `Add $${remainingForFreeShipping.toFixed(2)} for FREE Shipping`}
+                    : `Add ${formatLkr(remainingForFreeShipping)} for FREE Shipping`}
                 </span>
               </span>
               <span
@@ -241,7 +242,7 @@ export default function CartDrawer() {
                       </div>
 
                       <span className="font-display text-sm font-bold text-neutral-950">
-                        ${(entry.product.price * entry.quantity).toFixed(2)}
+                        {formatLkr(entry.product.price * entry.quantity)}
                       </span>
                     </div>
                   </div>
@@ -289,14 +290,14 @@ export default function CartDrawer() {
             <div className="flex items-center justify-between text-neutral-500">
               <span>Subtotal</span>
               <span className="font-semibold text-neutral-900">
-                ${subtotal.toFixed(2)}
+                {formatLkr(subtotal)}
               </span>
             </div>
 
             {discountAmount > 0 && (
               <div className="flex items-center justify-between font-medium text-emerald-600">
                 <span>Discount (10%)</span>
-                <span>-${discountAmount.toFixed(2)}</span>
+                <span>-{formatLkr(discountAmount)}</span>
               </div>
             )}
 
@@ -311,14 +312,14 @@ export default function CartDrawer() {
               >
                 {estimatedShipping === 0
                   ? 'Free'
-                  : `$${estimatedShipping.toFixed(2)}`}
+                  : formatLkr(estimatedShipping)}
               </span>
             </div>
 
             <div className="flex items-center justify-between text-neutral-500">
               <span>Estimated Tax</span>
               <span className="font-semibold text-neutral-900">
-                ${estimatedTax.toFixed(2)}
+                {formatLkr(estimatedTax)}
               </span>
             </div>
 
@@ -327,7 +328,7 @@ export default function CartDrawer() {
                 Total
               </span>
               <span className="font-display text-xl font-bold text-neutral-950">
-                ${total.toFixed(2)}
+                {formatLkr(total)}
               </span>
             </div>
           </div>
